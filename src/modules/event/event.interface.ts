@@ -13,6 +13,16 @@ export interface EventRecord {
   updated_at: Date;
 }
 
+export interface EventOrganizerInfo {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface EventDetailRecord extends EventRecord {
+  organizer: EventOrganizerInfo;
+}
+
 export interface CreateEventInput {
   title: string;
   description: string;
@@ -21,4 +31,14 @@ export interface CreateEventInput {
   location: string;
   total_seats: number;
   price: number;
+}
+
+export interface UpdateEventInput {
+  title?: string;
+  description?: string;
+  category?: string;
+  date?: string;
+  location?: string;
+  total_seats?: number;
+  price?: number;
 }

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { AppError } from '../../utils/AppError.js';
 import { sendResponse } from '../../utils/sendResponse.js';
-import { CreateEventInput } from './event.interface.js';
+import { CreateEventInput, UpdateEventInput } from './event.interface.js';
 import { eventService } from './event.service.js';
 
 const createEvent = async (req: Request, res: Response): Promise<void> => {
@@ -23,7 +23,32 @@ const getAllEvents = async (req: Request, res: Response): Promise<void> => {
   sendResponse(res, 200, 'Events retrieved successfully', events);
 };
 
+const getEventById = async (req: Request, res: Response): Promise<void> => {
+  const eventId = Number(req.params.id);
+  const event = await eventService.getEventById(eventId);
+
+  sendResponse(res, 200, 'Event retrieved successfully', event);
+};
+
+const updateEvent = async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) {
+    throw new AppError('Unauthorized: authentication required', 401);
+  }
+
+  const eventId = Number(req.params.id);
+  const payload = req.body as UpdateEventInput;
+  const updatedEvent = await eventService.updateEvent(
+    eventId,
+    req.user.id,
+    payload
+  );
+
+  sendResponse(res, 200, 'Event updated successfully', updatedEvent);
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
+  getEventById,
+  updateEvent,
 };
