@@ -1,0 +1,17 @@
+import { UserRole } from '../../types/express.js';
+
+export interface SignupInput {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
+export interface UserPublicRecord {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  created_at: Date;
+  updated_at: Date;
+}

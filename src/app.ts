@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { authRoutes } from './modules/auth/auth.route.js';
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.get('/', (_req: Request, res: Response) => {
     data: null,
   });
 });
+
+app.use('/api/v1/auth', authRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
