@@ -1,7 +1,7 @@
 {
   "name": "eventhive-api",
   "version": "1.0.0",
-  "description": "EventHive - Event & Ticket Booking Platform API built with Express 5, TypeScript, and PostgreSQL",
+  "description": "EventHive, Event & Ticket Booking Platform",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
