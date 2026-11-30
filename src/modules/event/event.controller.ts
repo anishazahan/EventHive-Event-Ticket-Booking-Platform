@@ -46,9 +46,21 @@ const updateEvent = async (req: Request, res: Response): Promise<void> => {
   sendResponse(res, 200, 'Event updated successfully', updatedEvent);
 };
 
+const deleteEvent = async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) {
+    throw new AppError('Unauthorized: authentication required', 401);
+  }
+
+  const eventId = Number(req.params.id);
+  await eventService.deleteEvent(eventId, req.user.id);
+
+  sendResponse(res, 200, 'Event deleted successfully', null);
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };

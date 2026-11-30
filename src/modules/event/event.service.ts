@@ -1,3 +1,4 @@
+import { PoolClient } from 'pg';
 import { pool } from '../../config/db.js';
 import { AppError } from '../../utils/AppError.js';
 import {
@@ -142,6 +143,30 @@ const getEventById = async (eventId: number): Promise<EventDetailRecord> => {
   };
 };
 
+const verifyEventOwnershipForUpdate = async (
+  client: PoolClient,
+  eventId: number,
+  organizerId: number
+): Promise<void> => {
+  const existingResult = await client.query<{
+    id: number;
+    organizer_id: number;
+  }>('SELECT id, organizer_id FROM events WHERE id = $1 FOR UPDATE', [eventId]);
+
+  const existingEvent = existingResult.rows[0];
+
+  if (!existingEvent) {
+    throw new AppError('Event not found', 404);
+  }
+
+  if (existingEvent.organizer_id !== organizerId) {
+    throw new AppError(
+      'Forbidden: you can only modify events that you created',
+      403
+    );
+  }
+};
+
 const updateEvent = async (
   eventId: number,
   organizerId: number,
@@ -152,25 +177,7 @@ const updateEvent = async (
   try {
     await client.query('BEGIN');
 
-    const existingResult = await client.query<{
-      id: number;
-      organizer_id: number;
-    }>('SELECT id, organizer_id FROM events WHERE id = $1 FOR UPDATE', [
-      eventId,
-    ]);
-
-    const existingEvent = existingResult.rows[0];
-
-    if (!existingEvent) {
-      throw new AppError('Event not found', 404);
-    }
-
-    if (existingEvent.organizer_id !== organizerId) {
-      throw new AppError(
-        'Forbidden: you can only update events that you created',
-        403
-      );
-    }
+    await verifyEventOwnershipForUpdate(client, eventId, organizerId);
 
     const setClauses: string[] = [];
     const values: Array<string | number> = [];
@@ -227,9 +234,47 @@ const updateEvent = async (
   }
 };
 
+const deleteEvent = async (
+  eventId: number,
+  organizerId: number
+): Promise<void> => {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    await verifyEventOwnershipForUpdate(client, eventId, organizerId);
+
+    const confirmedCheck = await client.query<{ has_confirmed: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1
+         FROM bookings
+         WHERE event_id = $1 AND status = 'confirmed'
+       ) AS has_confirmed`,
+      [eventId]
+    );
+
+    if (confirmedCheck.rows[0].has_confirmed) {
+      throw new AppError(
+        'Cannot delete an event that has confirmed bookings',
+        400
+      );
+    }
+
+    await client.query('DELETE FROM events WHERE id = $1', [eventId]);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export const eventService = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };
