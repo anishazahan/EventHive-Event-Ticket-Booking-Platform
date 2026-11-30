@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { sendResponse } from '../../utils/sendResponse.js';
-import { SignupInput } from './auth.interface.js';
+import { LoginInput, SignupInput } from './auth.interface.js';
 import { authService } from './auth.service.js';
 
 const signup = async (req: Request, res: Response): Promise<void> => {
@@ -10,6 +10,14 @@ const signup = async (req: Request, res: Response): Promise<void> => {
   sendResponse(res, 201, 'User registered successfully', user);
 };
 
+const login = async (req: Request, res: Response): Promise<void> => {
+  const payload = req.body as LoginInput;
+  const result = await authService.loginUser(payload);
+
+  sendResponse(res, 200, 'Login successful', result);
+};
+
 export const authController = {
   signup,
+  login,
 };
