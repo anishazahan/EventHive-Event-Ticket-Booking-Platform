@@ -1,7 +1,7 @@
 import app from "./app.js";
 import { connectDB } from "./config/db.js";
-import { initDatabaseSchema } from "./config/initDb.js";
 import { env } from "./config/env.js";
+import { initDatabaseSchema } from "./config/initDb.js";
 
 const startServer = async (): Promise<void> => {
   try {
